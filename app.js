@@ -124,6 +124,8 @@
     grammarCategory: "all",
     grammarSearch: "",
     grammarStatus: "all",
+    grammarPage: 1,
+    grammarPageSize: 50,
     maskGrammarMeaning: false,
 
     // 测验
@@ -383,14 +385,14 @@
     const allVocabCatalogTotal = window.JLPT_LEVELS.reduce((sum, lv) => sum + (lv.vocabCount || 0), 0);
     const vocabDone = Object.values(progress.vocab).filter((r) => r.status === "mastered").length;
 
-    const grammarTotal = window.JLPT.grammar.length;
+    const allGrammarCatalogTotal = window.JLPT_LEVELS.reduce((sum, lv) => sum + (lv.grammarCount || 0), 0);
     const grammarDone = Object.values(progress.grammar).filter((r) => r.status === "mastered").length;
 
     const wrongTotal = Object.values(progress.vocab).filter((r) => (r.wrongCount || 0) > 0).length;
 
     document.getElementById("statTotalVocab").textContent = allVocabCatalogTotal.toLocaleString();
     document.getElementById("statVocabMastered").textContent = `已掌握 ${vocabDone} 个`;
-    document.getElementById("statLoadedGrammar").textContent = grammarTotal;
+    document.getElementById("statLoadedGrammar").textContent = allGrammarCatalogTotal.toLocaleString();
     document.getElementById("statGrammarMastered").textContent = `已掌握 ${grammarDone} 条`;
     document.getElementById("statKanaProgress").textContent = `${kanaDone} / ${kanaTotal}`;
     document.getElementById("statWrongCount").textContent = wrongTotal;
@@ -428,7 +430,7 @@
         <article class="level-card" data-open-level="${lv.id}">
           <div class="level-card-top">
             <span class="level-badge level-${lv.id}">${lv.name}</span>
-            <span class="level-status-tag ready">${total.toLocaleString()} 词</span>
+            <span class="level-status-tag ready">${total.toLocaleString()} 词 · ${lv.grammarCount} 语法</span>
           </div>
           <div class="level-card-meta">
             ${escapeHtml(lv.desc)}<br/>
@@ -722,13 +724,12 @@
 
   function renderGrammarLevelBar() {
     const bar = document.getElementById("grammarLevelBar");
+    const totalG = window.JLPT_LEVELS.reduce((s, lv) => s + (lv.grammarCount || 0), 0);
     const buttons = [
       `<span class="level-bar-label">选择等级：</span>`,
-      `<button class="level-pill ${state.grammarLevel === "ALL" ? "active" : ""}" data-glevel="ALL">全部等级</button>`,
+      `<button class="level-pill ${state.grammarLevel === "ALL" ? "active" : ""}" data-glevel="ALL">全部（${totalG}）</button>`,
       ...window.JLPT_LEVELS.map((lv) => {
-        const count = window.JLPT.grammar.filter((g) => g.level === lv.id).length;
-        const suffix = window.JLPT.loadedLevels.has(lv.id) ? `（${count}）` : "";
-        return `<button class="level-pill ${state.grammarLevel === lv.id ? "active" : ""}" data-glevel="${lv.id}">${lv.id}${suffix}</button>`;
+        return `<button class="level-pill ${state.grammarLevel === lv.id ? "active" : ""}" data-glevel="${lv.id}">${lv.id}（${lv.grammarCount}）</button>`;
       })
     ];
     bar.innerHTML = buttons.join("");
@@ -749,6 +750,7 @@
   function renderGrammarTable() {
     const tbody = document.getElementById("grammarTableBody");
     const empty = document.getElementById("grammarEmptyState");
+    const pager = document.getElementById("grammarPagination");
     const q = state.grammarSearch.trim().toLowerCase();
     const baseList = getFilteredLevelGrammar();
 
@@ -763,33 +765,66 @@
 
     if (list.length === 0) {
       tbody.innerHTML = "";
+      pager.classList.add("hidden");
       empty.classList.remove("hidden");
-      if (baseList.length === 0 && state.grammarLevel !== "ALL") {
-        empty.innerHTML = `<strong>${state.grammarLevel} 语法库已预留好接口</strong><br/>随时可在 <code>data/${state.grammarLevel.toLowerCase()}/grammar.js</code> 中补充句型，或直接让我帮你整理 ${state.grammarLevel} 语法表！`;
-      } else {
-        empty.textContent = "没有找到匹配的语法条目。";
-      }
+      empty.textContent = "没有找到匹配的语法条目，试试换个关键词或分类吧。";
       return;
     }
 
     empty.classList.add("hidden");
+    const pageSize = state.grammarPageSize === "all" ? list.length : state.grammarPageSize;
+    const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+    if (state.grammarPage > totalPages) state.grammarPage = totalPages;
+    const startIdx = (state.grammarPage - 1) * pageSize;
+    const pageItems = list.slice(startIdx, startIdx + pageSize);
+
     const maskClass = state.maskGrammarMeaning ? "is-masked" : "";
 
-    tbody.innerHTML = list
+    tbody.innerHTML = pageItems
       .map((item) => {
         const mastered = isMastered("grammar", item.id);
+        const exList = item.examples && item.examples.length > 0 ? item.examples : [[item.exJp, item.exCn]];
+        const [mainJp, mainCn] = exList[0] || ["", ""];
+        const extraEx = exList.slice(1);
+        const moreHtml =
+          extraEx.length > 0
+            ? `
+          <details class="more-examples">
+            <summary>更多例句（+${extraEx.length}）</summary>
+            <div class="more-examples-list">
+              ${extraEx
+                .map(
+                  ([ej, ec]) => `
+                <div class="more-example-item">
+                  <div>
+                    <div class="example-jp">${escapeHtml(ej)}</div>
+                    <div class="example-cn">${escapeHtml(ec)}</div>
+                  </div>
+                  <button class="speak-btn" data-speak="${escapeHtml(ej)}" title="朗读例句">🔊</button>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          </details>
+        `
+            : "";
+
         return `
         <tr class="${mastered ? "row-mastered" : ""}">
           <td class="col-check">
             <input type="checkbox" class="master-checkbox" data-grammar-id="${escapeHtml(item.id)}" ${mastered ? "checked" : ""} aria-label="标记 ${escapeHtml(item.pattern)} 已掌握" />
           </td>
-          <td class="col-level"><span class="level-badge level-${item.level}">${item.level}</span></td>
+          <td class="col-level">
+            <span class="level-badge level-${item.level}">${item.level}</span>
+            ${item.freq ? `<br/><span class="star-freq" title="考频星级">${escapeHtml(item.freq)}</span>` : ""}
+          </td>
           <td class="col-pattern">
             <div>
               <span class="grammar-pattern">${escapeHtml(item.pattern)}</span>
               <span class="grammar-cat-tag">${escapeHtml(item.category)}</span>
             </div>
-            <div class="grammar-conn">接续：${escapeHtml(item.connection)}</div>
+            ${item.connection ? `<div class="grammar-conn">接续：${escapeHtml(item.connection)}</div>` : ""}
           </td>
           <td class="col-gmeaning ${maskClass}" data-reveal-cell>
             <div class="maskable">
@@ -800,17 +835,31 @@
           <td class="col-gexample">
             <div class="example-box">
               <div>
-                <div class="example-jp">${escapeHtml(item.exJp)}</div>
-                <div class="example-reading">${escapeHtml(item.exRead)}</div>
-                <div class="example-cn">${escapeHtml(item.exCn)}</div>
+                <div class="example-jp">${escapeHtml(mainJp)}</div>
+                ${item.exRead ? `<div class="example-reading">${escapeHtml(item.exRead)}</div>` : ""}
+                <div class="example-cn">${escapeHtml(mainCn)}</div>
               </div>
-              <button class="speak-btn" data-speak="${escapeHtml(item.exJp)}" title="朗读例句">🔊</button>
+              <button class="speak-btn" data-speak="${escapeHtml(mainJp)}" title="朗读例句">🔊</button>
             </div>
+            ${moreHtml}
           </td>
         </tr>
       `;
       })
       .join("");
+
+    pager.classList.remove("hidden");
+    const endIdx = Math.min(startIdx + pageItems.length, list.length);
+    pager.innerHTML = `
+      <div>当前显示第 <strong>${startIdx + 1} – ${endIdx}</strong> 条，共 <strong>${list.length}</strong> 条匹配语法</div>
+      <div class="pagination-actions">
+        <button class="page-btn" data-gpage-act="prev" ${state.grammarPage <= 1 ? "disabled" : ""}>← 上一页</button>
+        <span>第 ${state.grammarPage} / ${totalPages} 页</span>
+        <button class="page-btn" data-gpage-act="next" ${state.grammarPage >= totalPages ? "disabled" : ""}>下一页 →</button>
+        <button class="page-btn ${state.grammarPageSize === 50 ? "active" : ""}" data-gpage-size="50">每页 50</button>
+        <button class="page-btn ${state.grammarPageSize === "all" ? "active" : ""}" data-gpage-size="all">显示全部</button>
+      </div>
+    `;
   }
 
   // ==================== 随堂测验（支持分等级 + 错题本） ====================
@@ -1229,6 +1278,10 @@
       if (!btn) return;
       state.grammarLevel = btn.dataset.glevel;
       state.grammarCategory = "all";
+      state.grammarPage = 1;
+      if (!window.JLPT.loadedLevels.has(state.grammarLevel)) {
+        showToast(`正在加载 ${state.grammarLevel === "ALL" ? "全等级" : state.grammarLevel} 语法库...`);
+      }
       await ensureLevelLoaded(state.grammarLevel);
       renderGrammarLevelBar();
       renderGrammarCategoryOptions();
@@ -1239,16 +1292,35 @@
       "input",
       debounce((e) => {
         state.grammarSearch = e.target.value;
+        state.grammarPage = 1;
         renderGrammarTable();
       })
     );
     document.getElementById("grammarCatFilter").addEventListener("change", (e) => {
       state.grammarCategory = e.target.value;
+      state.grammarPage = 1;
       renderGrammarTable();
     });
     document.getElementById("grammarStatusFilter").addEventListener("change", (e) => {
       state.grammarStatus = e.target.value;
+      state.grammarPage = 1;
       renderGrammarTable();
+    });
+    document.getElementById("grammarPagination").addEventListener("click", (e) => {
+      const actBtn = e.target.closest("[data-gpage-act]");
+      if (actBtn) {
+        if (actBtn.dataset.gpageAct === "prev" && state.grammarPage > 1) state.grammarPage -= 1;
+        if (actBtn.dataset.gpageAct === "next") state.grammarPage += 1;
+        renderGrammarTable();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      const sizeBtn = e.target.closest("[data-gpage-size]");
+      if (sizeBtn) {
+        state.grammarPageSize = sizeBtn.dataset.gpageSize === "all" ? "all" : Number(sizeBtn.dataset.gpageSize);
+        state.grammarPage = 1;
+        renderGrammarTable();
+      }
     });
     document.getElementById("maskGrammarMeaning").addEventListener("change", (e) => {
       state.maskGrammarMeaning = e.target.checked;

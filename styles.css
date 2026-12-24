@@ -224,6 +224,60 @@ code {
 .freq-中频 { background: var(--amber-soft); color: var(--amber); }
 .freq-低频 { background: #f1ece1; color: var(--ink-muted); }
 
+.star-freq {
+  display: inline-block;
+  margin-top: 0.22rem;
+  font-size: 0.72rem;
+  color: #c2821c;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.more-examples {
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed #e5dfd2;
+}
+
+.more-examples summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--indigo);
+  user-select: none;
+  list-style: none;
+}
+
+.more-examples summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-examples summary::before {
+  content: "▸ ";
+}
+
+.more-examples[open] summary::before {
+  content: "▾ ";
+}
+
+.more-examples-list {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.more-example-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  background: var(--surface-soft);
+  border: 1px solid #eee8dc;
+  border-radius: 8px;
+}
+
 .site-footer a {
   color: var(--indigo);
   text-decoration: none;

@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="JLPT手账" />
   <title>JLPT N5–N1 日语学习手账 — 五十音 · 分级词汇 · 核心语法</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c4544b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='36' font-family='serif' font-weight='bold'%3E日%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=261224m3" />
+  <link rel="stylesheet" href="styles.css?v=261224g" />
 </head>
 <body>
   <header class="site-header">
@@ -44,11 +44,11 @@
     <section id="tab-overview" class="tab-panel active">
       <div class="hero-card">
         <div class="hero-text">
-          <span class="tag-badge">JLPT N5 → N1 全量 11,055 词</span>
+          <span class="tag-badge">JLPT N5 → N1 · 11,055 词 + 757 语法</span>
           <h2>从五十音到 N1 的日语学习手账</h2>
           <p class="hero-desc">
-            完整收录 <strong>JLPT N5–N1 全部 11,055 个真题级词汇</strong>（含 NHK 音调核、词性、真题考频、带假名注音例句与关联/反义词），
-            搭配 46 个五十音字源表与 N5 核心语法。各等级按需秒速加载，支持 <strong>JSON 备份</strong> 与 <strong>错题本自动收录</strong>。
+            完整收录 <strong>JLPT N5–N1 全部 11,055 个真题级词汇</strong> 与 <strong>757 条核心语法</strong>（每条语法配 5 个地道双语例句），
+            搭配 46 个五十音字源表。各等级按需秒速加载，支持 <strong>JSON 备份</strong>、<strong>错题本</strong> 与 <strong>手机端卡片阅读</strong>。
           </p>
           <div class="hero-actions">
             <button class="btn-primary" data-jump="kana">先记五十音（4 天计划）</button>
@@ -64,8 +64,8 @@
             <div class="stat-note" id="statVocabMastered">已掌握 0 个</div>
           </div>
           <div class="stat-box">
-            <div class="stat-num" id="statLoadedGrammar">0</div>
-            <div class="stat-label">已收录语法</div>
+            <div class="stat-num" id="statLoadedGrammar">757</div>
+            <div class="stat-label">N5–N1 全量语法</div>
             <div class="stat-note" id="statGrammarMastered">已掌握 0 条</div>
           </div>
           <div class="stat-box accent-matcha">
@@ -291,7 +291,7 @@
       <div class="panel-header">
         <div>
           <h2>JLPT 核心语法与接续表</h2>
-          <p class="panel-sub">每个语法包含接续规则、中文含义、地道例句与易错辨析，N5 已内置 40 条必考句型。</p>
+          <p class="panel-sub">完整收录 N5–N1 共 757 条核心语法，含接续方式、星级考频、中文辨析与最多 5 组地道双语例句。</p>
         </div>
         <div class="vocab-progress-pill" id="grammarProgressPill">已掌握 0 / 0</div>
       </div>
@@ -333,6 +333,7 @@
           <tbody id="grammarTableBody"></tbody>
         </table>
       </div>
+      <div id="grammarPagination" class="pagination-bar"></div>
       <div id="grammarEmptyState" class="empty-state hidden"></div>
     </section>
 
@@ -385,16 +386,14 @@
 
   <footer class="site-footer">
     <p>
-      JLPT N5–N1 日语学习手账 · 词库数据整理自
+      JLPT N5–N1 日语学习手账 · 词库整理自
       <a href="https://github.com/5mdld/anki-jlpt-decks" target="_blank" rel="noopener noreferrer">egg rolls (anki-jlpt-decks)</a>
-      （提取简体文本并转换为网页格式，遵循
-      <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
-      非商业协议）
+      （CC BY-NC 4.0） · 语法整理自 Anki 共享牌组「おにぎり文法」 · 仅供个人非商业学习使用
     </p>
   </footer>
 
-  <script src="data-kana.js?v=261224m3"></script>
-  <script src="data/manifest.js?v=261224m3"></script>
-  <script src="app.js?v=261224m3"></script>
+  <script src="data-kana.js?v=261224g"></script>
+  <script src="data/manifest.js?v=261224g"></script>
+  <script src="app.js?v=261224g"></script>
 </body>
 </html>
