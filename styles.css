@@ -1890,3 +1890,133 @@ code {
     grid-column: span 1;
   }
 }
+
+/* ==================== 护眼夜间模式（[data-theme="dark"]） ==================== */
+[data-theme="dark"] {
+  --bg: #15171a;
+  --surface: #1e2126;
+  --surface-soft: #252930;
+  --border: #313640;
+  --border-strong: #434a57;
+  --ink: #e8e6e0;
+  --ink-muted: #9ea4ae;
+  --indigo: #7aa7e8;
+  --indigo-soft: #1f2b3d;
+  --vermilion: #e87c73;
+  --vermilion-soft: #382222;
+  --matcha: #6fc288;
+  --matcha-soft: #1d3326;
+  --teal: #5bc2ba;
+  --teal-soft: #1b3231;
+  --amber: #e2a25b;
+  --amber-soft: #36291b;
+  --gold-soft: #332c1d;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .site-header {
+  background: rgba(21, 23, 26, 0.94);
+}
+
+[data-theme="dark"] code,
+[data-theme="dark"] .romaji-badge,
+[data-theme="dark"] .pos-tag,
+[data-theme="dark"] .grammar-cat-tag,
+[data-theme="dark"] .freq-低频 {
+  background: #2b3038;
+}
+
+[data-theme="dark"] .main-nav,
+[data-theme="dark"] .subtab-group {
+  background: #262a32;
+}
+
+[data-theme="dark"] .study-table thead th {
+  background: #262a32;
+}
+
+[data-theme="dark"] .study-table tbody td {
+  border-bottom-color: #2b3038;
+}
+
+[data-theme="dark"] .study-table tbody tr:hover {
+  background: #242830;
+}
+
+[data-theme="dark"] .study-table tbody tr.row-mastered {
+  background: #1b2c22;
+}
+
+[data-theme="dark"] .progress-track,
+[data-theme="dark"] .level-mini-bar {
+  background: #2c313a;
+}
+
+[data-theme="dark"] .stat-box.accent-matcha,
+[data-theme="dark"] .vocab-progress-pill,
+[data-theme="dark"] .level-N5 {
+  border-color: #2e543d;
+}
+
+[data-theme="dark"] .stat-box.accent-vermilion,
+[data-theme="dark"] .level-N1 {
+  border-color: #5b3131;
+}
+
+[data-theme="dark"] .level-N4 { border-color: #2a5452; }
+[data-theme="dark"] .level-N3 { border-color: #2e4568; }
+[data-theme="dark"] .level-N2 { border-color: #5a4227; }
+
+[data-theme="dark"] .is-masked .maskable {
+  background: #303642;
+}
+
+[data-theme="dark"] .quiz-feedback {
+  border-color: #594b28;
+}
+
+[data-theme="dark"] .more-examples {
+  border-top-color: #343a46;
+}
+
+[data-theme="dark"] .more-example-item {
+  border-color: #343a46;
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .filter-pill.active,
+[data-theme="dark"] .level-pill.active,
+[data-theme="dark"] .page-btn.active {
+  background: #3560a0;
+  border-color: #3560a0;
+  color: #fff;
+}
+
+[data-theme="dark"] .btn-primary:hover {
+  background: #4171b8;
+}
+
+[data-theme="dark"] .toast {
+  background: #2f3540;
+  border: 1px solid #485160;
+}
+
+@media (max-width: 768px) {
+  [data-theme="dark"] .site-header {
+    background: var(--bg);
+  }
+  [data-theme="dark"] .main-nav {
+    background: rgba(28, 31, 37, 0.97);
+    border-top-color: var(--border);
+  }
+  [data-theme="dark"] .vocab-table .col-meaning,
+  [data-theme="dark"] #kanaTable .col-tip,
+  [data-theme="dark"] .grammar-table .col-gmeaning {
+    border-top-color: #333944;
+  }
+  [data-theme="dark"] .vocab-table .example-col,
+  [data-theme="dark"] .grammar-table .col-gexample {
+    border-color: #333944;
+  }
+}
