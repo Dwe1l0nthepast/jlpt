@@ -127,6 +127,15 @@ code {
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.nav-ico {
+  display: none;
+  font-size: 1.15rem;
+  line-height: 1;
 }
 
 .nav-btn:hover {
@@ -1321,6 +1330,17 @@ code {
 .hide-examples .example-col { display: none; }
 .hide-romaji .word-romaji { display: none; }
 
+@media (hover: none) {
+  .is-masked:hover .maskable {
+    filter: blur(7px);
+    background: #ebe5d8;
+  }
+  .is-masked.revealed .maskable {
+    filter: none;
+    background: transparent;
+  }
+}
+
 /* ==================== Responsive ==================== */
 @media (max-width: 1020px) {
   .levels-grid {
@@ -1335,22 +1355,474 @@ code {
   }
 }
 
-@media (max-width: 640px) {
+/* ==================== 手机端专项适配（<= 768px） ==================== */
+@media (max-width: 768px) {
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 精简顶部栏，释放竖屏空间 */
   .header-inner {
+    padding: 0.55rem 0.85rem;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+
+  .brand {
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .brand-seal {
+    width: 34px;
+    height: 34px;
+    font-size: 1.15rem;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 0.96rem;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .header-controls {
+    gap: 0.35rem;
+    flex-wrap: nowrap;
+  }
+
+  .pill-btn {
+    padding: 0.36rem 0.6rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .ctrl-txt {
+    display: none;
+  }
+
+  /* 底部固定 App 式拇指导航栏 */
+  .main-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    padding: 0.35rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -2px 12px rgba(37, 35, 31, 0.08);
+  }
+
+  .nav-btn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.16rem;
+    padding: 0.32rem 0.2rem;
+    font-size: 0.72rem;
+    border-radius: 8px;
+  }
+
+  .nav-btn.active {
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    box-shadow: none;
+  }
+
+  .nav-ico {
+    display: block;
+  }
+
+  .container {
+    padding: 1rem 0.85rem 2rem;
+  }
+
+  .hero-card,
+  .levels-board,
+  .info-card,
+  .quiz-card {
+    padding: 1.1rem;
+    border-radius: 14px;
+  }
+
+  .hero-text h2 {
+    font-size: 1.32rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .hero-actions .btn-primary,
+  .hero-actions .btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .stat-box {
+    padding: 0.8rem;
+  }
+
+  .stat-num {
+    font-size: 1.28rem;
+  }
+
+  .levels-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+
+  .level-card:last-child {
+    grid-column: span 2;
+  }
+
+  .panel-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .subtab-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .subtab-btn {
+    padding: 0.45rem 0.35rem;
+    font-size: 0.78rem;
+    text-align: center;
+  }
+
+  /* 筛选条改为单行顺滑横滑，不占半屏 */
+  .level-filter-bar,
+  .category-bar,
+  .filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.3rem;
+  }
+
+  .level-filter-bar::-webkit-scrollbar,
+  .category-bar::-webkit-scrollbar,
+  .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .level-filter-bar {
+    padding: 0.55rem 0.65rem;
+  }
+
+  .level-bar-label {
+    display: none;
+  }
+
+  .level-pill,
+  .filter-pill {
+    flex-shrink: 0;
+    padding: 0.42rem 0.78rem;
+  }
+
+  /* 工具栏与输入框：16px 防 iOS 聚焦放大 */
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+
+  .toolbar-left,
+  .toolbar-right {
+    width: 100%;
+  }
+
+  .search-input,
+  .search-input.wide,
+  .select-input {
+    width: 100%;
+    min-width: 0;
+    font-size: 16px;
+    padding: 0.52rem 0.78rem;
+  }
+
+  .toolbar-left {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .toolbar-left .search-input {
+    grid-column: span 2;
+  }
+
+  .toolbar-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  .toggle-chip {
+    justify-content: center;
+    padding: 0.48rem 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .master-checkbox {
+    width: 21px;
+    height: 21px;
+  }
+
+  .speak-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1.05rem;
+  }
+
+  /* ========== 核心：表格自动转为手机阅读卡片（零横向滚动） ========== */
+  .table-wrap {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .study-table,
+  .study-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .study-table thead {
+    display: none;
+  }
+
+  .study-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.9rem;
+    margin-bottom: 0.7rem;
+    box-shadow: var(--shadow);
+  }
+
+  .study-table tbody tr.day-divider {
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    margin: 0.9rem 0 0.5rem;
+  }
+
+  .study-table tbody tr.day-divider td {
+    display: block;
+    width: 100%;
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
+  }
+
+  .study-table tbody td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  /* 1) 单词卡片内部排版 */
+  .vocab-table .col-check {
+    order: 1;
+    width: auto;
+  }
+  .vocab-table .col-level {
+    order: 2;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .vocab-table .col-level br {
+    display: none;
+  }
+  .vocab-table .freq-badge {
+    margin-top: 0;
+  }
+  .vocab-table .col-pos {
+    order: 3;
+  }
+  .vocab-table .col-audio {
+    order: 4;
+    margin-left: auto;
+  }
+  .vocab-table .col-word {
+    order: 5;
+    flex: 1 1 auto;
+    min-width: 55%;
+  }
+  .vocab-table .col-kanji {
+    order: 6;
+    text-align: right;
+  }
+  .vocab-table .word-kana {
+    font-size: 1.24rem;
+  }
+  .vocab-table .word-kanji {
+    font-size: 1.18rem;
+  }
+  .vocab-table .col-meaning {
+    order: 7;
+    width: 100%;
+    padding-top: 0.45rem;
+    border-top: 1px dashed #ece6da;
+    font-size: 0.98rem;
+  }
+  .vocab-table .example-col {
+    order: 8;
+    width: 100%;
+    background: var(--surface-soft);
+    border: 1px solid #ede7db;
+    border-radius: 10px;
+    padding: 0.65rem 0.75rem;
+  }
+
+  /* 2) 五十音卡片内部排版 */
+  #kanaTable .col-check {
+    order: 1;
+    width: auto;
+  }
+  #kanaTable .col-hira {
+    order: 2;
+  }
+  #kanaTable .kata-col {
+    order: 3;
+  }
+  #kanaTable .col-romaji {
+    order: 4;
+  }
+  #kanaTable .col-origin {
+    order: 5;
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+  }
+  #kanaTable .origin-sub {
+    display: inline;
+  }
+  #kanaTable .col-audio {
+    order: 6;
+    margin-left: auto;
+  }
+  #kanaTable .col-tip {
+    order: 7;
+    width: 100%;
+    font-size: 0.9rem;
+    color: var(--ink);
+    padding-top: 0.4rem;
+    border-top: 1px dashed #ece6da;
+  }
+  #kanaTable .col-sample {
+    order: 8;
+    width: 100%;
+    background: var(--surface-soft);
+    border-radius: 8px;
+    padding: 0.45rem 0.65rem;
+  }
+
+  /* 3) 语法卡片内部排版 */
+  .grammar-table .col-check {
+    order: 1;
+    width: auto;
+  }
+  .grammar-table .col-level {
+    order: 2;
+    width: auto;
+  }
+  .grammar-table .col-pattern {
+    order: 3;
+    width: 100%;
+    min-width: 0;
+  }
+  .grammar-table .col-gmeaning {
+    order: 4;
+    width: 100%;
+    min-width: 0;
+    padding-top: 0.4rem;
+    border-top: 1px dashed #ece6da;
+  }
+  .grammar-table .col-gexample {
+    order: 5;
+    width: 100%;
+    background: var(--surface-soft);
+    border: 1px solid #ede7db;
+    border-radius: 10px;
+    padding: 0.65rem 0.75rem;
+  }
+
+  /* 分页与测验手机适配 */
+  .pagination-bar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .pagination-actions {
     justify-content: center;
   }
 
-  .levels-grid,
-  .stats-grid,
+  .page-btn {
+    padding: 0.48rem 0.85rem;
+  }
+
+  .quiz-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-prompt {
+    font-size: 2.1rem;
+  }
+
   .quiz-options {
     grid-template-columns: 1fr;
   }
 
-  .search-input.wide {
-    min-width: 100%;
+  .quiz-opt {
+    padding: 0.95rem;
+    font-size: 1rem;
   }
 
   .mini-kana-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .levels-grid {
+    grid-template-columns: 1fr;
+  }
+  .level-card:last-child {
+    grid-column: span 1;
   }
 }

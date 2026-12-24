@@ -430,21 +430,21 @@
           <td class="col-check">
             <input type="checkbox" class="master-checkbox" data-kana-id="${item.id}" ${mastered ? "checked" : ""} aria-label="标记 ${item.hira} 已掌握" />
           </td>
-          <td class="${maskCharClass}" data-reveal-cell><span class="kana-glyph maskable">${item.hira}</span></td>
+          <td class="col-hira ${maskCharClass}" data-reveal-cell><span class="kana-glyph maskable">${item.hira}</span></td>
           <td class="kata-col ${maskCharClass}" data-reveal-cell><span class="kata-glyph maskable">${item.kata}</span></td>
-          <td class="${maskRomajiClass}" data-reveal-cell><span class="romaji-badge maskable">${escapeHtml(item.romaji)}</span></td>
-          <td>
+          <td class="col-romaji ${maskRomajiClass}" data-reveal-cell><span class="romaji-badge maskable">${escapeHtml(item.romaji)}</span></td>
+          <td class="col-origin">
             <span class="origin-char">${escapeHtml(item.hiraOrigin)}</span>
             <span class="origin-sub">片：${escapeHtml(item.kataOrigin)}</span>
           </td>
-          <td>${escapeHtml(item.tip)}</td>
-          <td>
+          <td class="col-tip">${escapeHtml(item.tip)}</td>
+          <td class="col-sample">
             <div class="sample-word">
               <span class="sample-jp" data-speak="${escapeHtml(item.sampleJp)}" title="点击朗读">${escapeHtml(item.sampleJp)}</span>
               <span class="sample-cn">${escapeHtml(item.sampleCn)}</span>
             </div>
           </td>
-          <td><button class="speak-btn" data-speak="${item.hira}" title="朗读 ${item.hira}">🔊</button></td>
+          <td class="col-audio"><button class="speak-btn" data-speak="${item.hira}" title="朗读 ${item.hira}">🔊</button></td>
         </tr>
       `);
     });
@@ -612,7 +612,7 @@
             <span class="level-badge level-${item.level}">${item.level}</span>
             ${item.freq ? `<br/><span class="freq-badge freq-${item.freq}">${item.freq}</span>` : ""}
           </td>
-          <td class="${maskKanaClass}" data-reveal-cell>
+          <td class="col-word ${maskKanaClass}" data-reveal-cell>
             <div class="maskable">
               <div class="word-head-row">
                 <span class="word-kana">${escapeHtml(item.kana)}</span>
@@ -622,9 +622,9 @@
               <span class="word-romaji">${escapeHtml(item.romaji)}</span>
             </div>
           </td>
-          <td><span class="word-kanji">${escapeHtml(item.kanji)}</span></td>
-          <td><span class="pos-tag">${escapeHtml(item.pos)}</span></td>
-          <td class="${maskMeaningClass}" data-reveal-cell>
+          <td class="col-kanji"><span class="word-kanji">${escapeHtml(item.kanji)}</span></td>
+          <td class="col-pos"><span class="pos-tag">${escapeHtml(item.pos)}</span></td>
+          <td class="col-meaning ${maskMeaningClass}" data-reveal-cell>
             <div class="maskable">
               <span class="meaning-text">${escapeHtml(item.cn)}</span>
               ${item.note ? `<div class="item-note">💡 ${escapeHtml(item.note)}</div>` : ""}
@@ -640,7 +640,7 @@
               <button class="speak-btn" data-speak="${escapeHtml(item.exJp)}" title="朗读例句">🔊</button>
             </div>
           </td>
-          <td><button class="speak-btn" data-speak="${escapeHtml(speakWord)}" title="朗读单词">🔊</button></td>
+          <td class="col-audio"><button class="speak-btn" data-speak="${escapeHtml(speakWord)}" title="朗读单词">🔊</button></td>
         </tr>
       `;
       })
@@ -743,7 +743,7 @@
               ${item.note ? `<div class="item-note">💡 ${escapeHtml(item.note)}</div>` : ""}
             </div>
           </td>
-          <td>
+          <td class="col-gexample">
             <div class="example-box">
               <div>
                 <div class="example-jp">${escapeHtml(item.exJp)}</div>
@@ -1032,7 +1032,8 @@
     // 语速与进度备份
     document.getElementById("speedToggle").addEventListener("click", (e) => {
       state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
-      e.currentTarget.textContent = state.speechRate === 1.0 ? "🔊 语速：正常" : "🔊 语速：慢速 0.75x";
+      e.currentTarget.textContent = state.speechRate === 1.0 ? "🔊 1x" : "🔊 0.75x";
+      showToast(state.speechRate === 1.0 ? "已切换为正常语速 (1x)" : "已切换为慢速朗读 (0.75x)");
     });
     document.getElementById("exportBackupBtn").addEventListener("click", exportBackup);
     document.getElementById("importBackupBtn").addEventListener("click", () => {
