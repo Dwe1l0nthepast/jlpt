@@ -173,12 +173,13 @@
     return copy;
   }
 
-  // ==================== 动态按需脚本加载（兼容 file:// 双击打开） ====================
+  // ==================== 动态按需脚本加载（兼容 file:// 双击打开 + 防缓存版本号） ====================
   function loadScriptOnce(src) {
     if (loadedScripts.has(src)) return Promise.resolve();
+    const ver = window.JLPT_DATA_VERSION ? `?v=${encodeURIComponent(window.JLPT_DATA_VERSION)}` : "";
     return new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = src;
+      s.src = `${src}${ver}`;
       s.async = false;
       s.onload = () => {
         loadedScripts.add(src);
