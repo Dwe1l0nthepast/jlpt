@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JLPT N5–N1 日语学习手账 — 五十音 · 分级词汇 · 核心语法</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c4544b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='36' font-family='serif' font-weight='bold'%3E日%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-seal">日</span>
+        <div>
+          <h1>JLPT N5–N1 日语手账</h1>
+          <p class="brand-sub">五十音字源 · 分级词汇例句 · 核心语法</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-btn active" data-tab="overview">学习总览</button>
+        <button class="nav-btn" data-tab="kana">五十音</button>
+        <button class="nav-btn" data-tab="vocab">单词库</button>
+        <button class="nav-btn" data-tab="grammar">语法库</button>
+        <button class="nav-btn" data-tab="quiz">随堂测验</button>
+      </nav>
+
+      <div class="header-controls">
+        <button id="speedToggle" class="pill-btn" title="切换日语朗读语速">🔊 语速：正常</button>
+        <button id="exportBackupBtn" class="pill-btn" title="导出学习进度 JSON 备份">⬇ 导出进度</button>
+        <button id="importBackupBtn" class="pill-btn" title="从 JSON 文件恢复学习进度">⬆ 导入进度</button>
+        <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. 总览页 ==================== -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="hero-card">
+        <div class="hero-text">
+          <span class="tag-badge">JLPT N5 → N1 长期学习底座</span>
+          <h2>从五十音到 N1 的日语学习手账</h2>
+          <p class="hero-desc">
+            已按 <strong>N5 → N1 分级架构</strong> 搭建完成：各等级词库与语法按需加载，采用稳定 ID 记录掌握度与错题数，
+            支持随时 <strong>JSON 导出/导入备份</strong>，跨设备、长期扩充到上万词也不丢进度。
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" data-jump="kana">先记五十音（4 天计划）</button>
+            <button class="btn-secondary" data-jump="vocab">刷分级单词库</button>
+            <button class="btn-secondary" data-jump="grammar">看核心语法表</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="statLoadedVocab">0</div>
+            <div class="stat-label">已收录单词</div>
+            <div class="stat-note" id="statVocabMastered">已掌握 0 个</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statLoadedGrammar">0</div>
+            <div class="stat-label">已收录语法</div>
+            <div class="stat-note" id="statGrammarMastered">已掌握 0 条</div>
+          </div>
+          <div class="stat-box accent-matcha">
+            <div class="stat-num" id="statKanaProgress">0 / 46</div>
+            <div class="stat-label">五十音掌握</div>
+            <div class="stat-note">含平片假名、字源与口诀</div>
+          </div>
+          <div class="stat-box accent-vermilion">
+            <div class="stat-num" id="statWrongCount">0</div>
+            <div class="stat-label">错题本待复习</div>
+            <div class="stat-note">测验答错自动记录</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- N5 -> N1 五级看板 -->
+      <section class="levels-board">
+        <div class="board-head">
+          <h3>🎯 JLPT N5 → N1 等级进度总览</h3>
+          <span class="panel-sub">点击任意等级卡片，按需加载并进入该等级词库</span>
+        </div>
+        <div class="levels-grid" id="overviewLevelsGrid"></div>
+      </section>
+
+      <div class="section-grid-2">
+        <article class="info-card">
+          <h3>📅 N5 → N1 推荐学习路线</h3>
+          <ol class="roadmap-list">
+            <li>
+              <strong>入门阶段（1 周）：五十音 + 拼读</strong>
+              <p>按 4 天分组攻克 46 个平假名，配合字源与遮挡默写；接着熟悉片假名、浊音与拗音。</p>
+            </li>
+            <li>
+              <strong>N5 → N4 筑基（2~4 个月）：约 1,500 词 + 基础语法</strong>
+              <p>吃透本站 N5 全量 ~800 词与 40 条核心句型，再切到 N4 攻克动词可能态/被动态/使役态与基础敬语。</p>
+            </li>
+            <li>
+              <strong>N3 → N1 进阶：分包扩充 + 错题循环</strong>
+              <p>后续随时往 <code>data/n4/</code> ~ <code>data/n1/</code> 追加词库与语法，结合「错题本」与「遮挡默写」滚动复习。</p>
+            </li>
+          </ol>
+        </article>
+
+        <article class="info-card">
+          <h3>🛡 架构亮点与使用提示</h3>
+          <ul class="tips-list">
+            <li><strong>按需分包加载：</strong>只加载当前查看的等级文件，后续扩到 N1 上万词依然秒开，且直接双击 <code>index.html</code> 即可运行。</li>
+            <li><strong>稳定 ID + 进度备份：</strong>增删词条不会导致已勾进度错位；点击顶部「导出进度」随时保存 JSON 备份。</li>
+            <li><strong>错题自动收录：</strong>在「随堂测验」答错的单词会自动进入错题本，单词库与测验均可一键筛选「只看错题」。</li>
+            <li><strong>声调核与辨析位：</strong>N4 起支持显示声调核（如 <code>①</code> <code>⓪</code>）与近义辨析备注，助你跨过中高级瓶颈。</li>
+          </ul>
+          <div class="progress-bars">
+            <div class="progress-row">
+              <span>五十音总进度</span>
+              <span id="overviewKanaText">0 / 46</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="overviewKanaBar"></div></div>
+            <div class="progress-row">
+              <span>已加载单词掌握率</span>
+              <span id="overviewVocabText">0 / 0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill matcha" id="overviewVocabBar"></div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 五十音表 ==================== -->
+    <section id="tab-kana" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>五十音字源与记忆口诀表</h2>
+          <p class="panel-sub">手写提示：电脑字体里 <code>き</code>、<code>さ</code> 下半截相连，手写时上下断开更自然顺手。</p>
+        </div>
+        <div class="subtab-group" id="kanaSubtabs">
+          <button class="subtab-btn active" data-kanaview="basic">清音 + 拨音（46）</button>
+          <button class="subtab-btn" data-kanaview="confusable">易混 6 组对比</button>
+          <button class="subtab-btn" data-kanaview="extended">浊音 · 半浊音 · 拗音</button>
+        </div>
+      </div>
+
+      <div id="kana-view-basic">
+        <div class="toolbar">
+          <div class="filter-pills" id="kanaDayFilters">
+            <button class="filter-pill active" data-day="all">全部（46）</button>
+            <button class="filter-pill" data-day="1">Day 1（あかさ）</button>
+            <button class="filter-pill" data-day="2">Day 2（たなは）</button>
+            <button class="filter-pill" data-day="3">Day 3（まやら）</button>
+            <button class="filter-pill" data-day="4">Day 4（わ・ん）</button>
+          </div>
+
+          <div class="toolbar-right">
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggleKatakana" checked />
+              <span>显示片假名</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="maskKanaChar" />
+              <span>遮挡假名</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="maskKanaRomaji" />
+              <span>遮挡读音</span>
+            </label>
+            <input type="search" id="kanaSearch" class="search-input" placeholder="搜假名 / 罗马音 / 字源..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="study-table" id="kanaTable">
+            <thead>
+              <tr>
+                <th class="col-check" title="标记已掌握">✓</th>
+                <th class="col-kana">平假名</th>
+                <th class="col-kata kata-col">片假名</th>
+                <th class="col-romaji">罗马音</th>
+                <th class="col-origin">汉字字源</th>
+                <th class="col-tip">写法 &amp; 记忆口诀</th>
+                <th class="col-sample">关联高频词</th>
+                <th class="col-audio">发音</th>
+              </tr>
+            </thead>
+            <tbody id="kanaTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="kana-view-confusable" class="hidden">
+        <div class="confusable-grid" id="confusableGrid"></div>
+      </div>
+
+      <div id="kana-view-extended" class="hidden">
+        <div class="extended-block">
+          <h3>浊音 &amp; 半浊音（25 个）</h3>
+          <p class="muted-note">在清音右上角加两点 <code>゛</code>（浊音）或小圆圈 <code>゜</code>（半浊音）即可，点击任意卡片听发音。</p>
+          <div class="mini-kana-grid" id="dakutenGrid"></div>
+        </div>
+        <div class="extended-block">
+          <h3>拗音（33 个常见组合）</h3>
+          <p class="muted-note">由「い段假名」+ 小写的 <code>ゃ・ゅ・ょ</code> 拼成一拍，例如 <code>き + ゃ = きゃ (kya)</code>。</p>
+          <div class="mini-kana-grid yoon-grid" id="yoonGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 分级单词库 ==================== -->
+    <section id="tab-vocab" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>JLPT 分级单词与例句库</h2>
+          <p class="panel-sub" id="vocabSubtitle">
+            按等级动态加载，支持场景筛选、遮挡默写、错题筛选与语音跟读。
+          </p>
+        </div>
+        <div class="vocab-progress-pill" id="vocabProgressPill">已掌握 0 / 0</div>
+      </div>
+
+      <!-- 等级切换条 -->
+      <div class="level-filter-bar" id="vocabLevelBar"></div>
+
+      <!-- 场景分类条 -->
+      <div class="category-bar" id="vocabCategoryBar"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="search" id="vocabSearch" class="search-input wide" placeholder="搜索假名、汉字、罗马音、中文或例句..." />
+          <select id="vocabStatusFilter" class="select-input" aria-label="掌握状态筛选">
+            <option value="all">全部状态</option>
+            <option value="unmastered">只看未掌握</option>
+            <option value="mastered">只看已掌握</option>
+            <option value="wrong">只看错题本（答错过）</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="toggle-chip">
+            <input type="checkbox" id="toggleExamples" checked />
+            <span>显示例句</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="maskVocabKana" />
+            <span>遮挡假名</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="maskVocabMeaning" />
+            <span>遮挡中文</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="toggleRomaji" checked />
+            <span>显示罗马音</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="study-table vocab-table" id="vocabTable">
+          <thead>
+            <tr>
+              <th class="col-check" title="标记已掌握">✓</th>
+              <th class="col-level">等级</th>
+              <th class="col-word">假名 / 读音</th>
+              <th class="col-kanji">汉字</th>
+              <th class="col-pos">词性</th>
+              <th class="col-meaning">中文释义</th>
+              <th class="col-example example-col">实用例句（点喇叭听读）</th>
+              <th class="col-audio">词读</th>
+            </tr>
+          </thead>
+          <tbody id="vocabTableBody"></tbody>
+        </table>
+      </div>
+      <div id="vocabPagination" class="pagination-bar"></div>
+      <div id="vocabEmptyState" class="empty-state hidden"></div>
+    </section>
+
+    <!-- ==================== 4. 分级语法库 ==================== -->
+    <section id="tab-grammar" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>JLPT 核心语法与接续表</h2>
+          <p class="panel-sub">每个语法包含接续规则、中文含义、地道例句与易错辨析，N5 已内置 40 条必考句型。</p>
+        </div>
+        <div class="vocab-progress-pill" id="grammarProgressPill">已掌握 0 / 0</div>
+      </div>
+
+      <div class="level-filter-bar" id="grammarLevelBar"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="search" id="grammarSearch" class="search-input wide" placeholder="搜索句型、接续、中文含义或例句..." />
+          <select id="grammarCatFilter" class="select-input" aria-label="语法分类">
+            <option value="all">全部语法分类</option>
+          </select>
+          <select id="grammarStatusFilter" class="select-input" aria-label="语法掌握状态">
+            <option value="all">全部状态</option>
+            <option value="unmastered">只看未掌握</option>
+            <option value="mastered">只看已掌握</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="toggle-chip">
+            <input type="checkbox" id="maskGrammarMeaning" />
+            <span>遮挡含义（自测）</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="study-table grammar-table" id="grammarTable">
+          <thead>
+            <tr>
+              <th class="col-check" title="标记已掌握">✓</th>
+              <th class="col-level">等级</th>
+              <th class="col-pattern">语法句型 &amp; 接续</th>
+              <th class="col-gmeaning">中文含义 &amp; 要点辨析</th>
+              <th class="col-example">实用例句（点喇叭听读）</th>
+            </tr>
+          </thead>
+          <tbody id="grammarTableBody"></tbody>
+        </table>
+      </div>
+      <div id="grammarEmptyState" class="empty-state hidden"></div>
+    </section>
+
+    <!-- ==================== 5. 随堂测验 ==================== -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="quiz-shell">
+        <div class="quiz-header">
+          <div>
+            <h2>随堂小测验（クイズ）</h2>
+            <p class="panel-sub">支持按等级、场景或错题本抽查，答错会自动计入错题本方便回头复习。</p>
+          </div>
+          <div class="quiz-controls">
+            <select id="quizMode" class="select-input" aria-label="测验类型">
+              <option value="kana-to-romaji">五十音：看平假名选读音</option>
+              <option value="romaji-to-kana">五十音：看罗马音选平假名</option>
+              <option value="vocab-to-cn">单词：看日语选中文</option>
+              <option value="cn-to-vocab">单词：看中文选日语</option>
+            </select>
+            <select id="quizLevel" class="select-input hidden" aria-label="测验等级">
+              <option value="N5">等级：N5</option>
+              <option value="N4">等级：N4</option>
+              <option value="ALL">全部已加载等级</option>
+            </select>
+            <select id="quizScope" class="select-input" aria-label="测验范围"></select>
+            <button id="quizRestartBtn" class="btn-primary">新开一轮（10 题）</button>
+          </div>
+        </div>
+
+        <div class="quiz-card" id="quizCard">
+          <div class="quiz-meta">
+            <span id="quizProgress">第 1 / 10 题</span>
+            <span id="quizScore">得分：0</span>
+          </div>
+          <div class="quiz-prompt-area">
+            <div class="quiz-prompt" id="quizPrompt">—</div>
+            <div class="quiz-subprompt" id="quizSubprompt"></div>
+            <button id="quizSpeakBtn" class="pill-btn hidden">🔊 听发音</button>
+          </div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback hidden" id="quizFeedback"></div>
+          <div class="quiz-footer">
+            <button id="quizNextBtn" class="btn-primary hidden">下一题 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <p>JLPT N5–N1 日语学习手账 · 本地分包静态站 · 进度稳定存储并支持 JSON 备份</p>
+  </footer>
+
+  <script src="data-kana.js"></script>
+  <script src="data/manifest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
