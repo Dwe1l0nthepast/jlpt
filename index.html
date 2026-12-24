@@ -40,11 +40,11 @@
     <section id="tab-overview" class="tab-panel active">
       <div class="hero-card">
         <div class="hero-text">
-          <span class="tag-badge">JLPT N5 → N1 长期学习底座</span>
+          <span class="tag-badge">JLPT N5 → N1 全量 11,055 词</span>
           <h2>从五十音到 N1 的日语学习手账</h2>
           <p class="hero-desc">
-            已按 <strong>N5 → N1 分级架构</strong> 搭建完成：各等级词库与语法按需加载，采用稳定 ID 记录掌握度与错题数，
-            支持随时 <strong>JSON 导出/导入备份</strong>，跨设备、长期扩充到上万词也不丢进度。
+            完整收录 <strong>JLPT N5–N1 全部 11,055 个真题级词汇</strong>（含 NHK 音调核、词性、真题考频、带假名注音例句与关联/反义词），
+            搭配 46 个五十音字源表与 N5 核心语法。各等级按需秒速加载，支持 <strong>JSON 备份</strong> 与 <strong>错题本自动收录</strong>。
           </p>
           <div class="hero-actions">
             <button class="btn-primary" data-jump="kana">先记五十音（4 天计划）</button>
@@ -55,8 +55,8 @@
 
         <div class="stats-grid">
           <div class="stat-box">
-            <div class="stat-num" id="statLoadedVocab">0</div>
-            <div class="stat-label">已收录单词</div>
+            <div class="stat-num" id="statTotalVocab">11,055</div>
+            <div class="stat-label">N5–N1 全量词汇</div>
             <div class="stat-note" id="statVocabMastered">已掌握 0 个</div>
           </div>
           <div class="stat-box">
@@ -228,6 +228,12 @@
       <div class="toolbar">
         <div class="toolbar-left">
           <input type="search" id="vocabSearch" class="search-input wide" placeholder="搜索假名、汉字、罗马音、中文或例句..." />
+          <select id="vocabFreqFilter" class="select-input hidden" aria-label="真题考频筛选">
+            <option value="all">全部考频</option>
+            <option value="高频">🔥 真题高频</option>
+            <option value="中频">📘 真题中频</option>
+            <option value="低频">📎 真题低频</option>
+          </select>
           <select id="vocabStatusFilter" class="select-input" aria-label="掌握状态筛选">
             <option value="all">全部状态</option>
             <option value="unmastered">只看未掌握</option>
@@ -375,7 +381,13 @@
   <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
 
   <footer class="site-footer">
-    <p>JLPT N5–N1 日语学习手账 · 本地分包静态站 · 进度稳定存储并支持 JSON 备份</p>
+    <p>
+      JLPT N5–N1 日语学习手账 · 词库数据整理自
+      <a href="https://github.com/5mdld/anki-jlpt-decks" target="_blank" rel="noopener noreferrer">egg rolls (anki-jlpt-decks)</a>
+      （提取简体文本并转换为网页格式，遵循
+      <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+      非商业协议）
+    </p>
   </footer>
 
   <script src="data-kana.js"></script>

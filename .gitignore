@@ -2,3 +2,6 @@
 Thumbs.db
 *.log
 *.bak
+*.apkg
+*.zip
+anki-jlpt-decks-*/

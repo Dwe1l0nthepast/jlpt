@@ -1,91 +1,75 @@
-// JLPT N5–N1 全局等级清单、通用分类与统一数据注册表
+// JLPT N5–N1 全局等级清单、分类与统一数据注册表
+// 词库收录自 egg rolls (https://github.com/5mdld/anki-jlpt-decks) v26.12.22，遵循 CC BY-NC 4.0 协议
 window.JLPT_LEVELS = [
   {
     id: "N5",
     name: "N5 入门",
-    targetVocab: "700–800",
+    vocabCount: 802,
     targetKanji: "~100",
-    targetGrammar: "~70",
-    desc: "日常生活最基础表达、五十音与高频基础词句",
+    desc: "由易到难排列的入门高频词 + 40 条核心语法",
     status: "ready",
-    legacyVocabScripts: [
-      "data-vocab.js",
-      "data-vocab-extra1.js",
-      "data-vocab-extra2.js",
-      "data-vocab-extra3.js"
-    ],
-    vocabScripts: [],
+    hasFreq: false,
+    vocabScripts: ["data/n5/vocab.js"],
     grammarScripts: ["data/n5/grammar.js"]
   },
   {
     id: "N4",
     name: "N4 初级",
-    targetVocab: "~1,500",
+    vocabCount: 758,
     targetKanji: "~300",
-    targetGrammar: "~130",
-    desc: "日常会话进阶、基础敬语、可能态/被动态/使役态",
-    status: "preview",
-    legacyVocabScripts: [],
+    desc: "日常会话进阶词汇，由易到难排列",
+    status: "ready",
+    hasFreq: false,
     vocabScripts: ["data/n4/vocab.js"],
     grammarScripts: ["data/n4/grammar.js"]
   },
   {
     id: "N3",
     name: "N3 中级",
-    targetVocab: "~3,000",
+    vocabCount: 1953,
     targetKanji: "~650",
-    targetGrammar: "~180",
-    desc: "日常新闻、校园职场沟通与书面语过渡",
-    status: "planned",
-    legacyVocabScripts: [],
+    desc: "真题高频 383 · 中频 694 · 低频 876",
+    status: "ready",
+    hasFreq: true,
     vocabScripts: ["data/n3/vocab.js"],
     grammarScripts: ["data/n3/grammar.js"]
   },
   {
     id: "N2",
     name: "N2 中高级",
-    targetVocab: "~6,000",
+    vocabCount: 3756,
     targetKanji: "~1,000",
-    targetGrammar: "~200",
-    desc: "新闻报道、商务职场阅读与复杂句型辨析",
-    status: "planned",
-    legacyVocabScripts: [],
+    desc: "真题高频 815 · 中频 1,325 · 低频 1,616",
+    status: "ready",
+    hasFreq: true,
     vocabScripts: ["data/n2/vocab.js"],
     grammarScripts: ["data/n2/grammar.js"]
   },
   {
     id: "N1",
     name: "N1 高级",
-    targetVocab: "~10,000",
+    vocabCount: 3786,
     targetKanji: "~2,000",
-    targetGrammar: "~220",
-    desc: "社论评论、文学专业文章与细腻语气分辨",
-    status: "planned",
-    legacyVocabScripts: [],
+    desc: "真题高频 459 · 中频 1,168 · 低频 2,159",
+    status: "ready",
+    hasFreq: true,
     vocabScripts: ["data/n1/vocab.js"],
     grammarScripts: ["data/n1/grammar.js"]
   }
 ];
 
 window.JLPT_CATEGORIES = [
-  { id: "all", name: "全部场景" },
-  { id: "greetings", name: "寒暄与日常" },
-  { id: "people", name: "人称与家庭" },
-  { id: "time", name: "时间与日期" },
-  { id: "numbers", name: "数字与量词" },
-  { id: "places", name: "地点与交通" },
-  { id: "food", name: "饮食与味道" },
-  { id: "nature", name: "自然与天气" },
-  { id: "objects", name: "日常物品" },
-  { id: "body", name: "身体与健康" },
-  { id: "position", name: "颜色与方位" },
-  { id: "verbs", name: "高频动词" },
+  { id: "all", name: "全部词类" },
+  { id: "nouns", name: "名词·数词" },
+  { id: "verbs", name: "动词" },
   { id: "i-adj", name: "い形容词" },
   { id: "na-adj", name: "な形容词" },
-  { id: "adverbs", name: "副词与程度" },
-  { id: "katakana", name: "片假名外来词" },
-  { id: "question", name: "疑问与连词" },
-  { id: "society", name: "工作与社会" }
+  { id: "adverbs", name: "副词" },
+  { id: "katakana", name: "片假名词" },
+  { id: "onomatopoeia", name: "拟声拟态" },
+  { id: "idiom", name: "惯用句" },
+  { id: "keigo", name: "敬语" },
+  { id: "others", name: "接续·其他" }
 ];
 
 // 统一数据中心（支持任意等级按需注册、内容稳定 ID 去重、预建检索索引）
@@ -95,7 +79,6 @@ window.JLPT = {
   loadedLevels: new Set(),
   _vocabIds: new Set(),
   _grammarIds: new Set(),
-  _legacyIdMap: new Map(),
 
   makeStableVocabId(level, kana, kanji) {
     return `${level}:${String(kana).trim()}:${String(kanji || "—").trim()}`;
@@ -105,16 +88,33 @@ window.JLPT = {
     return `${level}:G:${String(pattern).trim()}`;
   },
 
-  registerVocab(level, cat, rows) {
+  // 批量注册完整词库：[kana, kanji, romaji, pos, cn, exJp, exRead, exCn, accent, note, freq, cat]
+  registerVocabBulk(level, rows) {
     rows.forEach((row) => {
-      const [kana, kanji, romaji, pos, cn, exJp, exRead, exCn, accent = "", note = ""] = row;
-      const id = this.makeStableVocabId(level, kana, kanji);
+      const [
+        kana,
+        kanji,
+        romaji,
+        pos,
+        cn,
+        exJp,
+        exRead,
+        exCn,
+        accent = "",
+        note = "",
+        freq = "",
+        cat = "others"
+      ] = row;
+      const baseId = this.makeStableVocabId(level, kana, kanji);
+      // 若同等级存在同音同形不同释义词条，附带词性区分稳定 ID
+      const id = this._vocabIds.has(baseId) ? `${baseId}:${pos}` : baseId;
       if (this._vocabIds.has(id)) return;
       this._vocabIds.add(id);
       this.vocab.push({
         id,
         level,
         cat,
+        freq,
         kana,
         kanji: kanji || "—",
         romaji: romaji || "",
@@ -125,36 +125,17 @@ window.JLPT = {
         exCn: exCn || "",
         accent,
         note,
-        _search: `${level} ${kana} ${kanji} ${romaji} ${pos} ${cn} ${exJp} ${exCn} ${note}`.toLowerCase()
+        _search: `${level} ${freq} ${kana} ${kanji} ${romaji} ${pos} ${cn} ${exJp} ${exCn} ${note}`.toLowerCase()
       });
     });
   },
 
-  ingestLegacyN5Vocab() {
-    const list = window.VOCAB_LIST || [];
-    list.forEach((item) => {
-      const id = this.makeStableVocabId("N5", item.kana, item.kanji);
-      if (item.id) this._legacyIdMap.set(item.id, id);
-      if (this._vocabIds.has(id)) return;
-      this._vocabIds.add(id);
-      this.vocab.push({
-        id,
-        legacyId: item.id || "",
-        level: "N5",
-        cat: item.cat,
-        kana: item.kana,
-        kanji: item.kanji || "—",
-        romaji: item.romaji || "",
-        pos: item.pos || "",
-        cn: item.cn,
-        exJp: item.exJp || "",
-        exRead: item.exRead || "",
-        exCn: item.exCn || "",
-        accent: item.accent || "",
-        note: item.note || "",
-        _search: `n5 ${item.kana} ${item.kanji} ${item.romaji} ${item.pos} ${item.cn} ${item.exJp} ${item.exCn}`.toLowerCase()
-      });
-    });
+  // 兼容按分类追加的注册方式
+  registerVocab(level, cat, rows) {
+    const bulkRows = rows.map((r) => [
+      r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8] || "", r[9] || "", r[10] || "", cat
+    ]);
+    this.registerVocabBulk(level, bulkRows);
   },
 
   registerGrammar(level, rows) {

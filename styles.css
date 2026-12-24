@@ -202,6 +202,28 @@ code {
 .level-N2 { background: var(--amber-soft); color: var(--amber); border: 1px solid #ecd2b7; }
 .level-N1 { background: var(--vermilion-soft); color: var(--vermilion); border: 1px solid #efc9c6; }
 
+.freq-badge {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.06rem 0.38rem;
+  border-radius: 5px;
+}
+
+.freq-高频 { background: var(--vermilion-soft); color: var(--vermilion); }
+.freq-中频 { background: var(--amber-soft); color: var(--amber); }
+.freq-低频 { background: #f1ece1; color: var(--ink-muted); }
+
+.site-footer a {
+  color: var(--indigo);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  text-decoration: underline;
+}
+
 /* ==================== Overview ==================== */
 .hero-card {
   background: var(--surface);

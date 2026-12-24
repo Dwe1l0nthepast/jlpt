@@ -60,17 +60,6 @@
           }
         });
       }
-      const oldVocabRaw = localStorage.getItem(LEGACY_VOCAB_KEY);
-      if (oldVocabRaw && window.JLPT._legacyIdMap.size > 0) {
-        const arr = JSON.parse(oldVocabRaw);
-        arr.forEach((oldId) => {
-          const stableId = window.JLPT._legacyIdMap.get(oldId);
-          if (stableId && !progress.vocab[stableId]) {
-            progress.vocab[stableId] = { status: "mastered", wrongCount: 0, updatedAt: Date.now() };
-            changed = true;
-          }
-        });
-      }
     } catch {
       // ignore malformed legacy data
     }
@@ -120,6 +109,7 @@
     // 单词库
     vocabLevel: "N5",
     vocabCategory: "all",
+    vocabFreq: "all",
     vocabSearch: "",
     vocabStatus: "all",
     vocabPage: 1,
@@ -211,15 +201,6 @@
     if (!cfg) return;
 
     const p = (async () => {
-      // 1. 兼容加载旧 N5 词库分包
-      for (const src of cfg.legacyVocabScripts || []) {
-        await loadScriptOnce(src);
-      }
-      if (levelId === "N5" && (cfg.legacyVocabScripts || []).length > 0) {
-        window.JLPT.ingestLegacyN5Vocab();
-        migrateLegacyProgressOnce();
-      }
-      // 2. 加载新规范词库与语法分包
       for (const src of cfg.vocabScripts || []) {
         await loadScriptOnce(src);
       }
@@ -346,15 +327,15 @@
     const kanaTotal = window.KANA_LIST.length;
     const kanaDone = window.KANA_LIST.filter((k) => isMastered("kana", k.id)).length;
 
-    const vocabTotal = window.JLPT.vocab.length;
-    const vocabDone = window.JLPT.vocab.filter((v) => isMastered("vocab", v.id)).length;
+    const allVocabCatalogTotal = window.JLPT_LEVELS.reduce((sum, lv) => sum + (lv.vocabCount || 0), 0);
+    const vocabDone = Object.values(progress.vocab).filter((r) => r.status === "mastered").length;
 
     const grammarTotal = window.JLPT.grammar.length;
-    const grammarDone = window.JLPT.grammar.filter((g) => isMastered("grammar", g.id)).length;
+    const grammarDone = Object.values(progress.grammar).filter((r) => r.status === "mastered").length;
 
     const wrongTotal = Object.values(progress.vocab).filter((r) => (r.wrongCount || 0) > 0).length;
 
-    document.getElementById("statLoadedVocab").textContent = vocabTotal;
+    document.getElementById("statTotalVocab").textContent = allVocabCatalogTotal.toLocaleString();
     document.getElementById("statVocabMastered").textContent = `已掌握 ${vocabDone} 个`;
     document.getElementById("statLoadedGrammar").textContent = grammarTotal;
     document.getElementById("statGrammarMastered").textContent = `已掌握 ${grammarDone} 条`;
@@ -364,8 +345,8 @@
     document.getElementById("overviewKanaText").textContent = `${kanaDone} / ${kanaTotal}`;
     document.getElementById("overviewKanaBar").style.width = `${(kanaDone / Math.max(1, kanaTotal)) * 100}%`;
 
-    document.getElementById("overviewVocabText").textContent = `${vocabDone} / ${vocabTotal}`;
-    document.getElementById("overviewVocabBar").style.width = `${(vocabDone / Math.max(1, vocabTotal)) * 100}%`;
+    document.getElementById("overviewVocabText").textContent = `${vocabDone} / ${allVocabCatalogTotal}`;
+    document.getElementById("overviewVocabBar").style.width = `${(vocabDone / Math.max(1, allVocabCatalogTotal)) * 100}%`;
 
     // 当前单词页统计
     const curVocab = getFilteredLevelVocab();
@@ -383,32 +364,22 @@
   function renderOverviewLevelsGrid() {
     const grid = document.getElementById("overviewLevelsGrid");
     grid.innerHTML = window.JLPT_LEVELS.map((lv) => {
-      const loaded = window.JLPT.loadedLevels.has(lv.id);
-      const lvVocab = window.JLPT.vocab.filter((v) => v.level === lv.id);
-      const lvDone = lvVocab.filter((v) => isMastered("vocab", v.id)).length;
-      const lvGrammar = window.JLPT.grammar.filter((g) => g.level === lv.id);
-      const pct = lvVocab.length > 0 ? Math.round((lvDone / lvVocab.length) * 100) : 0;
-
-      const statusLabel =
-        lv.status === "ready"
-          ? "完整词库"
-          : lv.status === "preview"
-          ? "样板就绪"
-          : "预留扩展";
+      const prefix = `${lv.id}:`;
+      const lvDone = Object.entries(progress.vocab).filter(
+        ([id, rec]) => id.startsWith(prefix) && rec.status === "mastered"
+      ).length;
+      const total = lv.vocabCount || 0;
+      const pct = total > 0 ? Math.round((lvDone / total) * 100) : 0;
 
       return `
         <article class="level-card" data-open-level="${lv.id}">
           <div class="level-card-top">
             <span class="level-badge level-${lv.id}">${lv.name}</span>
-            <span class="level-status-tag ${lv.status}">${statusLabel}</span>
+            <span class="level-status-tag ready">${total.toLocaleString()} 词</span>
           </div>
           <div class="level-card-meta">
-            目标：约 <strong>${lv.targetVocab}</strong> 词 · ${lv.targetKanji} 汉字<br/>
-            ${
-              loaded
-                ? `已载入：<strong>${lvVocab.length}</strong> 词 / <strong>${lvGrammar.length}</strong> 语法（掌握 ${pct}%）`
-                : `${escapeHtml(lv.desc)}`
-            }
+            ${escapeHtml(lv.desc)}<br/>
+            已掌握：<strong>${lvDone}</strong> / ${total.toLocaleString()}（${pct}%）
           </div>
           <div class="level-mini-bar">
             <div class="level-mini-fill" style="width:${pct}%"></div>
@@ -539,14 +510,22 @@
     const bar = document.getElementById("vocabLevelBar");
     const buttons = [
       `<span class="level-bar-label">选择等级：</span>`,
-      `<button class="level-pill ${state.vocabLevel === "ALL" ? "active" : ""}" data-vlevel="ALL">全部等级</button>`,
+      `<button class="level-pill ${state.vocabLevel === "ALL" ? "active" : ""}" data-vlevel="ALL">全部（11,055）</button>`,
       ...window.JLPT_LEVELS.map((lv) => {
-        const count = window.JLPT.vocab.filter((v) => v.level === lv.id).length;
-        const suffix = window.JLPT.loadedLevels.has(lv.id) ? `（${count}）` : "";
-        return `<button class="level-pill ${state.vocabLevel === lv.id ? "active" : ""}" data-vlevel="${lv.id}">${lv.id}${suffix}</button>`;
+        return `<button class="level-pill ${state.vocabLevel === lv.id ? "active" : ""}" data-vlevel="${lv.id}">${lv.id}（${lv.vocabCount}）</button>`;
       })
     ];
     bar.innerHTML = buttons.join("");
+
+    // 考频下拉框仅在 N3 / N2 / N1 / ALL 时显示
+    const freqEl = document.getElementById("vocabFreqFilter");
+    const lvCfg = window.JLPT_LEVELS.find((l) => l.id === state.vocabLevel);
+    const showFreq = state.vocabLevel === "ALL" || Boolean(lvCfg?.hasFreq);
+    freqEl.classList.toggle("hidden", !showFreq);
+    if (!showFreq) {
+      state.vocabFreq = "all";
+      freqEl.value = "all";
+    }
   }
 
   function renderVocabCategories() {
@@ -585,6 +564,7 @@
     const baseList = getFilteredLevelVocab();
     const list = baseList.filter((item) => {
       if (state.vocabCategory !== "all" && item.cat !== state.vocabCategory) return false;
+      if (state.vocabFreq !== "all" && item.freq !== state.vocabFreq) return false;
       const mastered = isMastered("vocab", item.id);
       if (state.vocabStatus === "mastered" && !mastered) return false;
       if (state.vocabStatus === "unmastered" && mastered) return false;
@@ -629,6 +609,7 @@
           </td>
           <td class="col-level">
             <span class="level-badge level-${item.level}">${item.level}</span>
+            ${item.freq ? `<br/><span class="freq-badge freq-${item.freq}">${item.freq}</span>` : ""}
           </td>
           <td class="${maskKanaClass}" data-reveal-cell>
             <div class="maskable">
@@ -1115,12 +1096,22 @@
       if (!btn) return;
       state.vocabLevel = btn.dataset.vlevel;
       state.vocabCategory = "all";
+      state.vocabFreq = "all";
+      document.getElementById("vocabFreqFilter").value = "all";
       state.vocabPage = 1;
+      if (!window.JLPT.loadedLevels.has(state.vocabLevel)) {
+        showToast(`正在加载 ${state.vocabLevel === "ALL" ? "全等级" : state.vocabLevel} 词库...`);
+      }
       await ensureLevelLoaded(state.vocabLevel);
       renderVocabLevelBar();
       renderVocabCategories();
       renderVocabTable();
       updateStats();
+    });
+    document.getElementById("vocabFreqFilter").addEventListener("change", (e) => {
+      state.vocabFreq = e.target.value;
+      state.vocabPage = 1;
+      renderVocabTable();
     });
     document.getElementById("vocabCategoryBar").addEventListener("click", (e) => {
       const btn = e.target.closest(".filter-pill");
@@ -1264,13 +1255,13 @@
   async function init() {
     initQuizLevelOptions();
     bindEvents();
+    migrateLegacyProgressOnce();
     renderKanaTable();
     renderConfusableAndExtended();
 
-    // 默认首屏加载 N5（800 词 + 40 核心语法）与 N4 样板
+    // 首屏仅按需加载 N5（802 词 + 40 核心语法，约 170 KB），秒速打开
     try {
       await ensureLevelLoaded("N5");
-      await ensureLevelLoaded("N4");
     } catch (err) {
       showToast("部分数据加载失败，请检查文件完整性");
     }
