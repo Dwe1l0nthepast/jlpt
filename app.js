@@ -665,13 +665,16 @@
             ${item.freq ? `<br/><span class="freq-badge freq-${item.freq}">${item.freq}</span>` : ""}
           </td>
           <td class="col-word ${maskKanaClass}" data-reveal-cell>
-            <div class="maskable">
-              <div class="word-head-row">
-                <span class="word-kana">${escapeHtml(item.kana)}</span>
-                ${item.accent ? `<span class="accent-chip" title="东京音声调核">${escapeHtml(item.accent)}</span>` : ""}
-                ${wrongCount > 0 ? `<span class="wrong-tag" title="测验答错次数">错 ${wrongCount}</span>` : ""}
+            <div class="word-cell-flex">
+              <div class="maskable">
+                <div class="word-head-row">
+                  <span class="word-kana">${escapeHtml(item.kana)}</span>
+                  ${item.accent ? `<span class="accent-chip" title="东京音声调核">${escapeHtml(item.accent)}</span>` : ""}
+                  ${wrongCount > 0 ? `<span class="wrong-tag" title="测验答错次数">错 ${wrongCount}</span>` : ""}
+                </div>
+                <span class="word-romaji">${escapeHtml(item.romaji)}</span>
               </div>
-              <span class="word-romaji">${escapeHtml(item.romaji)}</span>
+              <button class="speak-btn speak-word-btn" data-speak="${escapeHtml(speakWord)}" title="朗读单词">🔊</button>
             </div>
           </td>
           <td class="col-kanji"><span class="word-kanji">${escapeHtml(item.kanji)}</span></td>
@@ -692,7 +695,6 @@
               <button class="speak-btn" data-speak="${escapeHtml(item.exJp)}" title="朗读例句">🔊</button>
             </div>
           </td>
-          <td class="col-audio"><button class="speak-btn" data-speak="${escapeHtml(speakWord)}" title="朗读单词">🔊</button></td>
         </tr>
       `;
       })

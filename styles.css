@@ -834,6 +834,13 @@ code {
 }
 
 /* Vocab cells */
+.word-cell-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .word-head-row {
   display: flex;
   align-items: baseline;
@@ -1671,18 +1678,14 @@ code {
   .vocab-table .col-pos {
     order: 3;
   }
-  .vocab-table .col-audio {
+  .vocab-table .col-kanji {
     order: 4;
     margin-left: auto;
+    text-align: right;
   }
   .vocab-table .col-word {
     order: 5;
-    flex: 1 1 auto;
-    min-width: 55%;
-  }
-  .vocab-table .col-kanji {
-    order: 6;
-    text-align: right;
+    width: 100%;
   }
   .vocab-table .word-kana {
     font-size: 1.24rem;
