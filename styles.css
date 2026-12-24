@@ -1361,6 +1361,13 @@ code {
     padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   }
 
+  /* 移除 backdrop-filter，避免其捕获子元素 .main-nav 的 fixed 底部定位 */
+  .site-header {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--bg);
+  }
+
   /* 精简顶部栏，释放竖屏空间 */
   .header-inner {
     padding: 0.55rem 0.85rem;

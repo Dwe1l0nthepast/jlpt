@@ -1,6 +1,6 @@
 // JLPT N5–N1 全局等级清单、分类与统一数据注册表
 // 词库收录自 egg rolls (https://github.com/5mdld/anki-jlpt-decks) v26.12.22，遵循 CC BY-NC 4.0 协议
-window.JLPT_DATA_VERSION = "261224m";
+window.JLPT_DATA_VERSION = "261224m2";
 window.JLPT_LEVELS = [
   {
     id: "N5",

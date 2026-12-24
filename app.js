@@ -219,15 +219,23 @@
     }
   }
 
-  // ==================== 日语语音朗读 ====================
+  // ==================== 日语语音朗读（无日语系统语音包时自动切在线真·日语语音） ====================
   let jpVoice = null;
+  let currentAudio = null;
+  const isAndroid = /Android/i.test(navigator.userAgent || "");
+
   function pickJapaneseVoice() {
     if (!("speechSynthesis" in window)) return null;
     const voices = window.speechSynthesis.getVoices();
-    jpVoice =
-      voices.find((v) => v.lang === "ja-JP" && /Google|Kyoko|Haruka|Nanami/i.test(v.name)) ||
-      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ja")) ||
-      null;
+    const jaVoices = voices.filter((v) => v.lang && /^ja([-_]|$)/i.test(v.lang));
+    if (jaVoices.length === 0) {
+      jpVoice = null;
+      return null;
+    }
+    const preferred = jaVoices.find((v) =>
+      /Google|Kyoko|O-ren|Otoya|Haruka|Nanami|Ayumi|Ichiro|Sayaka|Mizuki|Takumi|Japanese|日本語/i.test(v.name)
+    );
+    jpVoice = preferred || (isAndroid ? null : jaVoices[0]);
     return jpVoice;
   }
 
@@ -236,18 +244,62 @@
     window.speechSynthesis.onvoiceschanged = pickJapaneseVoice;
   }
 
+  function playOnlineJapanese(text) {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    const spd = state.speechRate < 1.0 ? 2 : 3;
+    const encoded = encodeURIComponent(clean);
+    const primaryUrl = `https://fanyi.baidu.com/gettts?lan=jp&spd=${spd}&source=web&text=${encoded}`;
+    const fallbackUrl = `https://dict.youdao.com/dictvoice?le=jap&audio=${encoded}`;
+
+    const audio = new Audio(primaryUrl);
+    currentAudio = audio;
+    let triedFallback = false;
+
+    audio.onerror = () => {
+      if (!triedFallback) {
+        triedFallback = true;
+        audio.src = fallbackUrl;
+        audio.play().catch(() => showToast("在线日语语音加载失败，请检查网络"));
+      } else {
+        showToast("在线日语语音加载失败，请检查网络");
+      }
+    };
+
+    audio.play().catch(() => {
+      if (!triedFallback) {
+        triedFallback = true;
+        audio.src = fallbackUrl;
+        audio.play().catch(() => showToast("语音播放被拦截，请再点一次喇叭"));
+      }
+    });
+  }
+
   function speakJapanese(text) {
-    if (!("speechSynthesis" in window)) {
-      showToast("当前浏览器不支持语音合成，建议使用 Chrome 或 Edge。");
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      pickJapaneseVoice();
+    }
+    // 仅在确认存在真·日语系统语音包时调用本地合成，否则一律走在线日语语音，绝不回退读成汉语
+    if (jpVoice && "speechSynthesis" in window) {
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "ja-JP";
+      utter.rate = state.speechRate;
+      utter.voice = jpVoice;
+      window.speechSynthesis.speak(utter);
       return;
     }
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "ja-JP";
-    utter.rate = state.speechRate;
-    if (!jpVoice) pickJapaneseVoice();
-    if (jpVoice) utter.voice = jpVoice;
-    window.speechSynthesis.speak(utter);
+    playOnlineJapanese(clean);
   }
 
   // ==================== 导出 / 导入学习进度 ====================
