@@ -679,7 +679,7 @@
               <button class="speak-btn speak-word-btn" data-speak="${escapeHtml(speakWord)}" title="朗读单词">🔊</button>
             </div>
           </td>
-          <td class="col-kanji"><span class="word-kanji">${escapeHtml(item.kanji)}</span></td>
+          <td class="col-kanji">${item.kanji && item.kanji !== "—" ? `<span class="word-kanji">${escapeHtml(item.kanji)}</span>` : ""}</td>
           <td class="col-pos"><span class="pos-tag">${escapeHtml(item.pos)}</span></td>
           <td class="col-meaning ${maskMeaningClass}" data-reveal-cell>
             <div class="maskable">
